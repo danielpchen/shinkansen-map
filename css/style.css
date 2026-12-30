@@ -1,0 +1,160 @@
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f141b);--land:light-dark(#e4e7e1,#232c37);--ink:light-dark(#14181f,#eef1f5);
+  --soft:light-dark(#555d69,#a9b3c0);--rule:light-dark(#cfd4da,#38434f);--card:light-dark(#ffffff,#18202a);
+  --blue:light-dark(#0b3f94,#123a7c);--hit:light-dark(#f0f3f7,#1f2934);--accent:light-dark(#0b3f94,#8db8ff);--lift:0%}
+@media(prefers-color-scheme:dark){:root{--lift:38%}}
+:root[data-theme=light]{color-scheme:light;--lift:0%}
+:root[data-theme=dark]{color-scheme:dark;--lift:38%}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f2b200;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+
+/* 路線の切り替え */
+#top{position:sticky;top:0;z-index:5}
+#bar{background:var(--blue);display:flex;align-items:center;gap:8px;padding-right:max(16px,2vw)}
+#tabs{flex:1;display:flex;gap:4px;padding:8px 8px 8px max(16px,2vw);overflow-x:auto;scrollbar-width:thin}
+#tabs a{flex:none;color:#fff;text-decoration:none;padding:9px 14px;min-height:44px;border-radius:6px;display:flex;align-items:center;gap:8px;font-size:15px}
+#tabs a i{width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff}
+#tabs a:hover{background:#ffffff26}
+#tabs a[aria-current]{background:#fff;color:#0b2c66;font-weight:700}
+#tool{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#f2b200;color:#14181f;font-weight:700;font-size:15px}
+#tool:hover{background:#ffc933}
+#tool[aria-pressed=true]{box-shadow:inset 0 0 0 3px #14181f}
+
+/* 所要時間 */
+#planner{background:var(--card);border-bottom:1px solid var(--rule);box-shadow:0 4px 14px #0002;padding:10px max(16px,2vw);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.pick{display:grid;grid-template-columns:minmax(0,190px) 44px minmax(0,190px);gap:6px}
+.slot{height:52px;border:2px solid var(--rule);border-radius:6px;background:var(--bg);text-align:left;padding:3px 12px;line-height:1.25;overflow:hidden;white-space:nowrap}
+.slot small{display:block;font-size:13px;color:var(--soft)}
+.slot b{font-size:18px}.slot span{font-size:16px;color:var(--soft)}
+.slot[aria-pressed=true]{border-color:#f2b200;box-shadow:0 0 0 1px #f2b200}
+#swap,#reset{border:1px solid var(--rule);border-radius:6px;background:var(--bg);display:grid;place-items:center;padding:0}
+#reset{min-height:44px;padding:0 14px;font-size:15px}
+#swap:hover,#reset:hover,.slot:hover,#zoom button:hover{background:var(--hit)}
+#result{flex:1 1 260px;font-size:16px}
+#result ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 26px}
+#result li{display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:baseline;border-top:5px solid var(--c);padding-top:3px}
+#result .time{font-size:18px;font-weight:700}
+#result .tip{font-size:13px;color:var(--soft);margin-top:4px}
+#result small{font-size:13px;color:var(--soft);grid-column:1/3}
+
+/* 見出し */
+#stage{position:relative;max-width:1500px;margin:auto}
+#stage.nat{max-width:none}
+.nat header{position:absolute;left:max(16px,2vw);top:24px;width:min(400px,calc(100% - 32px));z-index:1;pointer-events:none}
+h1{font-size:clamp(32px,3.6vw,50px);line-height:1.1}
+h1 ruby rt{font-size:.3em;font-weight:400}
+#lead{margin-top:10px;color:var(--soft);max-width:30em}
+
+/* 全国図 */
+#national{position:relative;height:calc(100vh - var(--top,60px));height:calc(100dvh - var(--top,60px));overflow:hidden}
+#map{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#map.drag,#map.drag *{cursor:grabbing}
+#map:focus{outline:none}#map:focus-visible{outline:3px solid #f2b200;outline-offset:-4px}
+.nat header{transition:opacity .15s}.nat.zoomed header{opacity:0}
+@media(prefers-reduced-motion:reduce){.nat header{transition:none}}
+.nat~footer{display:none}
+#zoom{display:flex;gap:6px;position:absolute;right:16px;bottom:16px}
+#zoom button:disabled{color:var(--soft);cursor:default;opacity:.6}
+#zoom button{height:44px;min-width:44px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--card);font-size:16px}
+.land{fill:var(--land)}
+.track{fill:none;stroke:color-mix(in oklab,var(--c),white var(--lift));stroke-width:5.5;stroke-linejoin:round;stroke-linecap:round}
+.track.thin{stroke-width:3}
+.st{cursor:pointer;outline:none}
+.st path{fill:none;stroke-linecap:round}
+.st .rim{stroke:var(--ink);stroke-width:11}.st .dot{stroke:var(--bg);stroke-width:7}
+.st.major .rim{stroke-width:18}.st.major .dot{stroke-width:12}
+.st .area{stroke:transparent;stroke-width:24;fill:transparent}
+.st text{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:.22em;stroke-linejoin:round}
+.st.major text{font-weight:700}
+.st .v{writing-mode:vertical-rl}
+.st:hover text,.st:focus-visible text{fill:var(--accent)}
+.st:hover .rim{stroke:var(--accent)}
+.st:focus-visible .rim{stroke:#f2b200}
+.st.end .dot{stroke:#f2b200}
+.st.off{opacity:.35}
+.tag{cursor:pointer;outline:none}
+.tag rect{fill:color-mix(in oklab,var(--c),black 8%)}
+.tag text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle}
+.tag:hover rect,.tag:focus-visible rect{stroke:#f2b200;stroke-width:3}
+
+/* 路線別ビュー */
+#line h2{font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:0 0 6px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.note{font-size:14px;color:var(--soft);margin-bottom:8px}
+.head,.row{display:grid;grid-template-columns:minmax(0,var(--name)) repeat(var(--n),var(--w)) minmax(0,1fr);align-items:stretch}
+#line{--name:176px;--w:64px}
+.head{position:sticky;top:var(--top,60px);background:var(--bg);z-index:2;border-bottom:2px solid var(--ink);padding:8px 0}
+.head span{text-align:center;font-weight:700;font-size:14px;color:color-mix(in oklab,var(--c),light-dark(black,white) 30%);white-space:nowrap}
+.head em{font-style:normal;font-size:14px;color:var(--soft);padding-left:12px}
+.row{width:100%;border:0;background:none;padding:0;text-align:left;min-height:50px;border-bottom:1px solid var(--rule)}
+.row:hover{background:var(--hit)}
+.row.end .name{background:#f2b200;color:#14181f}.row.end .name small{color:inherit}
+.row.off .name,.row.off .conn{opacity:.4}
+.row.thru{background:color-mix(in oklab,var(--land),transparent 45%)}
+.row.thru:hover{background:var(--hit)}
+.name{padding:5px 6px 5px 10px;display:grid;align-content:center;line-height:1.25}
+.name small{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.name strong{font-size:16px;font-weight:400}
+.major .name strong{font-size:20px;font-weight:700}
+.conn{align-self:center;font-size:13px;line-height:1.45;color:var(--soft);padding:6px 10px 6px 12px}
+.cell{position:relative;display:grid;place-items:center}
+.cell::before{content:"";position:absolute;left:50%;top:0;bottom:-1px;width:12px;margin-left:-6px;background:color-mix(in oklab,var(--c),white var(--lift))}
+.cell.first::before{top:50%}.cell.last::before{bottom:50%}.cell.first.last::before{display:none}
+.cell.none::before{display:none}
+.cell.fork::before{width:4px;margin-left:-2px;bottom:50%;top:0}
+.mark{position:relative;width:26px;height:26px;border-radius:50%;background:#fff;border:6px solid color-mix(in oklab,var(--c),black 22%);display:block}
+.mark.s{width:20px;height:20px;border-width:3px;background:linear-gradient(90deg,color-mix(in oklab,var(--c),black 22%) 50%,#fff 50%)}
+.mark.r{width:12px;height:12px;border:2px solid color-mix(in oklab,var(--c),black 22%)}
+.legend .mark{--c:#5b6675}
+.legend .pass{width:10px;height:22px;background:#5b6675}
+
+/* 駅の案内 */
+#box{border:0;padding:0;margin:0;position:fixed;width:min(400px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 24px));overflow:auto;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--rule),0 12px 36px #0006}
+#box::backdrop{background:#0004}
+#box header{text-align:center;padding:18px 52px 12px}
+#box h2{font-size:32px;line-height:1.15}
+#box header p{font-size:16px;color:var(--soft)}
+#box .band{display:flex;height:14px}#box .band i{flex:1;background:var(--c)}
+#box .close{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:24px;border-radius:6px}
+#box .close:hover{background:var(--hit)}
+#box .body{padding:14px 18px 18px}
+#box h3{font-size:15px;margin:14px 0 6px}#box h3:first-child{margin-top:0}
+.shin{display:grid;gap:6px}
+.shin a{display:block;color:inherit;text-decoration:none;border:1px solid var(--rule);border-radius:6px;padding:7px 12px;position:relative}
+.shin a:hover{background:var(--hit)}
+.shin b{display:flex;align-items:center;gap:8px}.shin b::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.shin span{font-size:14px;color:var(--soft)}
+#box dl{margin:0;display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);font-size:15px}
+#box dt,#box dd{margin:0;padding:6px 0;border-top:1px solid var(--rule)}
+#box dt{color:var(--soft);padding-right:8px;font-size:14px}
+
+footer{max-width:1500px;margin:auto;padding:20px max(16px,2vw) 36px;font-size:14px;color:var(--soft)}
+
+/* 広い画面: 日本海の上に見出しを置く */
+@media(min-width:1000px){
+  #planner{min-height:99px}
+  #stage:not(.nat){max-width:1080px;padding:28px max(16px,2vw)}
+  #stage:not(.nat) header{margin-bottom:24px}
+  #stage:not(.nat) #lead{max-width:none}
+}
+@media(max-width:999px){
+  #stage:not(.nat)>header{padding:20px 16px 16px}
+  .nat header{top:16px}.nat #lead{font-size:14px;margin-top:6px}
+  #line{padding:8px 16px 16px}
+}
+@media(max-width:620px){
+  #planner{gap:8px;padding-block:8px}.pick{width:100%;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}
+  #result{flex-basis:200px;font-size:15px}#result ul{gap:4px 16px}#result .time{font-size:16px}
+  #tool{padding:0 10px;font-size:14px}#tool svg{display:none}#bar{padding-right:10px}
+  #line{--name:118px;--w:42px}
+  .head,.row{grid-template-columns:minmax(0,1fr) repeat(var(--n),var(--w))}
+  .conn,.head em{display:none}
+  .head span{writing-mode:vertical-rl;justify-self:center;text-align:end}
+  .major .name strong{font-size:18px}
+}
